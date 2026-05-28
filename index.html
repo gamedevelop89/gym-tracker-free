@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gym Tracker Free</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #101827;
+      --muted: #65758b;
+      --line: #e2e8f0;
+      --dark: #0f172a;
+      --accent: #2563eb;
+      --accent2: #16a34a;
+      --danger: #dc2626;
+      --soft: #eef2ff;
+      --shadow: 0 18px 40px rgba(15,23,42,.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(37,99,235,.14), transparent 32%),
+        radial-gradient(circle at top right, rgba(22,163,74,.12), transparent 28%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 52px);
+      letter-spacing: -1.5px;
+      line-height: .95;
+    }
+
+    h2, h3 { margin: 0; }
+    p { margin: 0; }
+
+    .subtitle {
+      margin-top: 10px;
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.45;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.75);
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 8px;
+      z-index: 5;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 15px;
+      border-radius: 17px;
+      font-weight: 850;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--dark);
+      color: white;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .split {
+      grid-template-columns: 360px 1fr;
+      align-items: start;
+    }
+
+    .card {
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(226,232,240,.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-weight: 750;
+      font-size: 13px;
+    }
+
+    .stat .value {
+      margin-top: 8px;
+      font-size: 31px;
+      font-weight: 950;
+      letter-spacing: -1px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    label span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 11px 12px;
+      background: white;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    textarea { min-height: 88px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    .btn {
+      border: 0;
+      background: var(--dark);
+      color: white;
+      border-radius: 16px;
+      padding: 11px 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+    }
+
+    .btn:hover { filter: brightness(1.08); }
+
+    .btn.secondary {
+      background: white;
+      color: var(--dark);
+      border: 1px solid var(--line);
+    }
+
+    .btn.blue { background: var(--accent); }
+    .btn.green { background: var(--accent2); }
+    .btn.red { background: var(--danger); }
+
+    .btn.full { width: 100%; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .exercise-card, .workout-row, .session-row, .history-card {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    .exercise-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 8px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .tiny {
+      border: 0;
+      background: #f8fafc;
+      color: var(--muted);
+      border-radius: 13px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .tiny:hover { background: #fee2e2; color: var(--danger); }
+
+    .workout-button {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 18px;
+      padding: 13px;
+      cursor: pointer;
+    }
+
+    .workout-button.active {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .workout-button small {
+      display: block;
+      margin-top: 4px;
+      color: inherit;
+      opacity: .7;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: 1.35fr .45fr .55fr .55fr .55fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .session-grid {
+      display: grid;
+      grid-template-columns: 1.4fr .45fr .45fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .done {
+      background: #ecfdf5;
+      border-color: #bbf7d0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .empty {
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      border-radius: 22px;
+      padding: 26px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .hide { display: none !important; }
+
+    .exercise-picker {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .picker-item {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: white;
+      padding: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 850;
+    }
+
+    .picker-item small {
+      display: block;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .backup-box {
+      border-radius: 22px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      padding: 16px;
+    }
+
+    footer {
+      margin: 28px 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .grid-4, .grid-2, .split { grid-template-columns: 1fr; }
+      .item-grid, .session-grid { grid-template-columns: 1fr 1fr; }
+      .picker-grid { grid-template-columns: 1fr; }
+      header { flex-direction: column; }
+    }
+
+    @media (max-width: 560px) {
+      .wrap { padding: 14px; }
+      .card { padding: 14px; }
+      .item-grid, .session-grid { grid-template-columns: 1fr; }
+      .actions .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Gym Tracker Free</h1>
+        <p class="subtitle">Gestisci esercizi, schede, allenamenti e progressi. Tutto gratis, senza account e senza server: i dati vengono salvati nel browser.</p>
+      </div>
+      <div class="pill">💾 Offline • Gratis • LocalStorage</div>
+    </header>
+
+    <nav>
+      <button class="tab active" data-tab="dashboard">📊 Dashboard</button>
+      <button class="tab" data-tab="exercises">🏋️ Esercizi</button>
+      <button class="tab" data-tab="workouts">📋 Schede</button>
+      <button class="tab" data-tab="session">▶️ Allenamento</button>
+      <button class="tab" data-tab="history">✅ Storico</button>
+      <button class="tab" data-tab="backup">💾 Backup</button>
+    </nav>
+
+    <main>
+      <section id="dashboard" class="view">
+        <div class="grid grid-4">
+          <div class="card stat">
+            <div class="label">Allenamenti salvati</div>
+            <div class="value" id="statSessions">0</div>
+          </div>
+          <div class="card stat">
+            <div class="label">Serie registrate</div>
+            <div class="value" id="statSets">0</div>
+          </div>
+          <div class="card stat">
+            <div class="label">Volume totale</div>
+            <div class="value" id="statVolume">0 kg</div>
+          </div>
+          <div class="card stat">
+            <div class="label">Ultimo allenamento</div>
+            <div class="value" id="statLast" style="font-size:18px;">—</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:16px;">
+          <div class="card">
+            <div class="section-title">
+              <div>
+                <h2>Avvia allenamento</h2>
+                <p class="muted">Scegli una scheda e registra kg e ripetizioni.</p>
+              </div>
+            </div>
+            <label>
+              <span>Scheda</span>
+              <select id="dashWorkoutSelect"></select>
+            </label>
+            <button class="btn blue full" id="dashStartBtn">▶️ Inizia allenamento</button>
+          </div>
+
+          <div class="card">
+            <h2>Metodo pratico</h2>
+            <p class="muted" style="margin-top:10px;">1. Crea gli esercizi nella libreria.<br>2. Crea le schede con serie, reps, recupero e kg target.<br>3. Durante l’allenamento registra i carichi.<br>4. Controlla lo storico e il volume nel tempo.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="exercises" class="view hide">
+        <div class="grid split">
+          <div class="card">
+            <h2>Nuovo esercizio</h2>
+            <p class="muted" style="margin-top:6px;margin-bottom:14px;">Aggiungi gli esercizi che usi in palestra.</p>
+            <label><span>Nome</span><input id="exerciseName" placeholder="Es. Panca piana bilanciere"></label>
+            <label><span>Gruppo muscolare</span><select id="exerciseMuscle"></select></label>
+            <label><span>Note</span><textarea id="exerciseNotes" placeholder="Esecuzione, variante, attenzione tecnica..."></textarea></label>
+            <button class="btn full" id="addExerciseBtn">➕ Aggiungi esercizio</button>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <h2>Libreria esercizi</h2>
+              <input id="exerciseSearch" placeholder="Cerca esercizio..." style="max-width:280px;">
+            </div>
+            <div id="exerciseList" class="grid grid-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="workouts" class="view hide">
+        <div class="grid split">
+          <div class="grid">
+            <div class="card">
+              <h2>Nuova scheda</h2>
+              <p class="muted" style="margin-top:6px;margin-bottom:14px;">Esempio: Giorno A, Push, Full Body, ecc.</p>
+              <label><span>Nome scheda</span><input id="workoutName" placeholder="Es. Lunedì - Petto e braccia"></label>
+              <label><span>Obiettivo</span><input id="workoutGoal" value="Ipertrofia"></label>
+              <button class="btn full" id="addWorkoutBtn">➕ Crea scheda</button>
+            </div>
+            <div class="card">
+              <h2>Le tue schede</h2>
+              <div id="workoutButtons" class="list" style="margin-top:14px;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <div>
+                <h2 id="selectedWorkoutTitle">Scheda</h2>
+                <p class="muted" id="selectedWorkoutGoal">—</p>
+              </div>
+              <button class="btn red" id="deleteWorkoutBtn">🗑️ Elimina</button>
+            </div>
+
+            <div class="exercise-picker">
+              <strong>Aggiungi esercizio alla scheda</strong>
+              <div class="picker-grid" id="exercisePicker"></div>
+            </div>
+
+            <div id="workoutItems" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="session" class="view hide">
+        <div class="card">
+          <div class="section-title">
+            <div>
+              <h2>Allenamento in corso</h2>
+              <p class="muted">Carica una scheda, compila kg/reps e salva a fine workout.</p>
+            </div>
+            <div class="actions">
+              <select id="sessionWorkoutSelect"></select>
+              <button class="btn secondary" id="loadSessionBtn">Carica</button>
+              <button class="btn green" id="saveSessionBtn">💾 Salva</button>
+            </div>
+          </div>
+          <div id="sessionRows" class="list"></div>
+        </div>
+      </section>
+
+      <section id="history" class="view hide">
+        <div class="card">
+          <div class="section-title">
+            <h2>Storico allenamenti</h2>
+            <button class="btn secondary" id="clearHistoryBtn">Svuota storico</button>
+          </div>
+          <div id="historyList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="backup" class="view hide">
+        <div class="grid grid-2">
+          <div class="card">
+            <h2>Esporta backup</h2>
+            <p class="muted" style="margin:8px 0 14px;">Scarica un file JSON con esercizi, schede e storico. Utile per non perdere i dati o passarli su un altro dispositivo.</p>
+            <button class="btn blue full" id="exportBtn">⬇️ Scarica backup</button>
+          </div>
+          <div class="card">
+            <h2>Importa backup</h2>
+            <p class="muted" style="margin:8px 0 14px;">Carica un backup esportato in precedenza. I dati attuali verranno sostituiti.</p>
+            <input type="file" id="importFile" accept="application/json">
+          </div>
+          <div class="card">
+            <h2>Reset dati</h2>
+            <p class="muted" style="margin:8px 0 14px;">Ripristina gli esercizi e le schede demo. Lo storico verrà cancellato.</p>
+            <button class="btn red full" id="resetBtn">♻️ Reset completo</button>
+          </div>
+          <div class="backup-box">
+            <strong>Nota importante</strong>
+            <p class="muted" style="margin-top:8px;">Questa versione salva i dati nel browser. Se cambi browser, svuoti la cache o usi un altro dispositivo, usa prima Esporta backup.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>Gym Tracker Free • creato per uso personale • nessun dato inviato online</footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gym_tracker_free_single_file_v1";
+
+    const MUSCLES = ["Petto", "Dorso", "Spalle", "Bicipiti", "Tricipiti", "Gambe", "Glutei", "Addome", "Cardio", "Full body"];
+
+    const defaultData = () => ({
+      exercises: [
+        { id: uid(), name: "Panca piana bilanciere", muscle: "Petto", notes: "Focus su petto, spalle anteriori e tricipiti." },
+        { id: uid(), name: "Chest press", muscle: "Petto", notes: "Alternativa guidata alla panca." },
+        { id: uid(), name: "Croci ai cavi", muscle: "Petto", notes: "Stretch controllato e chiusura senza slanci." },
+        { id: uid(), name: "Lat machine avanti", muscle: "Dorso", notes: "Tira i gomiti verso il basso, petto alto." },
+        { id: uid(), name: "Rematore manubrio", muscle: "Dorso", notes: "Busto stabile, traiettoria controllata." },
+        { id: uid(), name: "Shoulder press", muscle: "Spalle", notes: "Controlla la negativa." },
+        { id: uid(), name: "Alzate laterali", muscle: "Spalle", notes: "Gomiti leggermente piegati, no slanci." },
+        { id: uid(), name: "Curl manubri", muscle: "Bicipiti", notes: "Gomiti fermi, movimento pulito." },
+        { id: uid(), name: "Pushdown cavo", muscle: "Tricipiti", notes: "Gomiti vicino al corpo." },
+        { id: uid(), name: "Leg press", muscle: "Gambe", notes: "Non bloccare le ginocchia in alto." },
+        { id: uid(), name: "Crunch machine", muscle: "Addome", notes: "Avvicina sterno e bacino." }
+      ],
+      workouts: [
+        {
+          id: uid(),
+          name: "Giorno 1 - Petto e braccia",
+          goal: "Ipertrofia",
+          items: [
+            { id: uid(), exerciseName: "Panca piana bilanciere", muscle: "Petto", sets: 3, reps: "8-10", rest: 120, targetKg: "" },
+            { id: uid(), exerciseName: "Chest press", muscle: "Petto", sets: 3, reps: "10-12", rest: 90, targetKg: "" },
+            { id: uid(), exerciseName: "Curl manubri", muscle: "Bicipiti", sets: 3, reps: "10-12", rest: 75, targetKg: "" },
+            { id: uid(), exerciseName: "Pushdown cavo", muscle: "Tricipiti", sets: 3, reps: "10-12", rest: 75, targetKg: "" }
+          ]
+        },
+        {
+          id: uid(),
+          name: "Giorno 2 - Dorso, spalle e gambe",
+          goal: "Ricompensa corporea",
+          items: [
+            { id: uid(), exerciseName: "Lat machine avanti", muscle: "Dorso", sets: 3, reps: "8-10", rest: 120, targetKg: "" },
+            { id: uid(), exerciseName: "Rematore manubrio", muscle: "Dorso", sets: 3, reps: "10-12", rest: 90, targetKg: "" },
+            { id: uid(), exerciseName: "Shoulder press", muscle: "Spalle", sets: 3, reps: "8-10", rest: 90, targetKg: "" },
+            { id: uid(), exerciseName: "Leg press", muscle: "Gambe", sets: 3, reps: "10-12", rest: 120, targetKg: "" }
+          ]
+        }
+      ],
+      sessions: []
+    });
+
+    let data = load();
+    let selectedWorkoutId = data.workouts[0]?.id || "";
+    let activeSessionRows = [];
+
+    function uid() {
+      return "id_" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : defaultData();
+      } catch {
+        return defaultData();
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      render();
+    }
+
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[m]));
+    }
+
+    function setTab(tabName) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("hide", v.id !== tabName));
+      render();
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
+    });
+
+    function renderMuscleSelects() {
+      const select = document.getElementById("exerciseMuscle");
+      select.innerHTML = MUSCLES.map(m => `<option value="${m}">${m}</option>`).join("");
+    }
+
+    function renderStats() {
+      const totalSessions = data.sessions.length;
+      const totalSets = data.sessions.reduce((sum, s) => sum + s.rows.length, 0);
+      const totalVolume = data.sessions.reduce((sum, s) => sum + s.rows.reduce((rSum, r) => rSum + (Number(r.kg) || 0) * (Number(r.reps) || 0), 0), 0);
+      document.getElementById("statSessions").textContent = totalSessions;
+      document.getElementById("statSets").textContent = totalSets;
+      document.getElementById("statVolume").textContent = Math.round(totalVolume) + " kg";
+      document.getElementById("statLast").textContent = data.sessions[0]?.date || "—";
+    }
+
+    function workoutOptions() {
+      return data.workouts.map(w => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join("");
+    }
+
+    function renderWorkoutSelects() {
+      ["dashWorkoutSelect", "sessionWorkoutSelect"].forEach(id => {
+        const el = document.getElementById(id);
+        const current = el.value || selectedWorkoutId || data.workouts[0]?.id || "";
+        el.innerHTML = workoutOptions();
+        el.value = current;
+      });
+    }
+
+    function renderExercises() {
+      const q = document.getElementById("exerciseSearch")?.value?.trim().toLowerCase() || "";
+      const list = document.getElementById("exerciseList");
+      const items = data.exercises.filter(e => (e.name + " " + e.muscle + " " + e.notes).toLowerCase().includes(q));
+      if (!items.length) {
+        list.innerHTML = `<div class="empty">Nessun esercizio trovato.</div>`;
+        return;
+      }
+      list.innerHTML = items.map(e => `
+        <div class="exercise-card">
+          <div class="exercise-head">
+            <div>
+              <strong>${escapeHtml(e.name)}</strong>
+              <div class="tag">${escapeHtml(e.muscle)}</div>
+            </div>
+            <button class="tiny" onclick="deleteExercise('${e.id}')">🗑️</button>
+          </div>
+          <p class="muted" style="margin-top:10px;">${escapeHtml(e.notes || "Nessuna nota.")}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderWorkoutButtons() {
+      const box = document.getElementById("workoutButtons");
+      if (!data.workouts.length) {
+        box.innerHTML = `<div class="empty">Nessuna scheda. Creane una.</div>`;
+        return;
+      }
+      if (!data.workouts.some(w => w.id === selectedWorkoutId)) selectedWorkoutId = data.workouts[0].id;
+      box.innerHTML = data.workouts.map(w => `
+        <button class="workout-button ${w.id === selectedWorkoutId ? "active" : ""}" onclick="selectWorkout('${w.id}')">
+          <strong>${escapeHtml(w.name)}</strong>
+          <small>${w.items.length} esercizi • ${escapeHtml(w.goal)}</small>
+        </button>
+      `).join("");
+    }
+
+    function renderWorkoutEditor() {
+      const w = data.workouts.find(x => x.id === selectedWorkoutId);
+      document.getElementById("selectedWorkoutTitle").textContent = w ? w.name : "Scheda";
+      document.getElementById("selectedWorkoutGoal").textContent = w ? "Obiettivo: " + w.goal : "—";
+
+      const picker = document.getElementById("exercisePicker");
+      picker.innerHTML = data.exercises.slice(0, 12).map(e => `
+        <button class="picker-item" onclick="addExerciseToWorkout('${e.id}')">
+          ${escapeHtml(e.name)}<small>${escapeHtml(e.muscle)}</small>
+        </button>
+      `).join("");
+
+      const list = document.getElementById("workoutItems");
+      if (!w) {
+        list.innerHTML = `<div class="empty">Seleziona o crea una scheda.</div>`;
+        return;
+      }
+      if (!w.items.length) {
+        list.innerHTML = `<div class="empty">Scheda vuota. Aggiungi esercizi dalla libreria.</div>`;
+        return;
+      }
+
+      list.innerHTML = w.items.map(item => `
+        <div class="workout-row item-grid">
+          <label><span>Esercizio</span><input value="${escapeHtml(item.exerciseName)}" onchange="updateWorkoutItem('${item.id}', 'exerciseName', this.value)"></label>
+          <label><span>Serie</span><input type="number" min="1" value="${escapeHtml(item.sets)}" onchange="updateWorkoutItem('${item.id}', 'sets', this.value)"></label>
+          <label><span>Reps</span><input value="${escapeHtml(item.reps)}" onchange="updateWorkoutItem('${item.id}', 'reps', this.value)"></label>
+          <label><span>Recupero</span><input type="number" min="0" value="${escapeHtml(item.rest)}" onchange="updateWorkoutItem('${item.id}', 'rest', this.value)"></label>
+          <label><span>Kg target</span><input value="${escapeHtml(item.targetKg || "")}" onchange="updateWorkoutItem('${item.id}', 'targetKg', this.value)"></label>
+          <button class="tiny" onclick="removeWorkoutItem('${item.id}')">🗑️</button>
+        </div>
+      `).join("");
+    }
+
+    function renderSession() {
+      const list = document.getElementById("sessionRows");
+      if (!activeSessionRows.length) {
+        list.innerHTML = `<div class="empty">Nessun allenamento caricato. Scegli una scheda e premi Carica.</div>`;
+        return;
+      }
+
+      list.innerHTML = activeSessionRows.map(row => `
+        <div class="session-row session-grid ${row.done ? "done" : ""}">
+          <div>
+            <strong>${escapeHtml(row.exerciseName)}</strong>
+            <p class="muted">Serie ${row.setNumber} • ${escapeHtml(row.muscle)}</p>
+          </div>
+          <label><span>Kg</span><input value="${escapeHtml(row.kg)}" onchange="updateSessionRow('${row.id}', 'kg', this.value)"></label>
+          <label><span>Reps</span><input value="${escapeHtml(row.reps)}" onchange="updateSessionRow('${row.id}', 'reps', this.value)"></label>
+          <button class="btn ${row.done ? "green" : "secondary"}" onclick="toggleSessionRow('${row.id}')">${row.done ? "Fatta" : "Segna"}</button>
+        </div>
+      `).join("");
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      if (!data.sessions.length) {
+        list.innerHTML = `<div class="empty">Storico vuoto. Salva il primo allenamento.</div>`;
+        return;
+      }
+
+      list.innerHTML = data.sessions.map(s => {
+        const volume = s.rows.reduce((sum, r) => sum + (Number(r.kg) || 0) * (Number(r.reps) || 0), 0);
+        const rows = s.rows.map(r => `<div class="exercise-card"><strong>${escapeHtml(r.exerciseName)}</strong><p class="muted">Serie ${r.setNumber}: ${escapeHtml(r.kg || 0)} kg x ${escapeHtml(r.reps || 0)}</p></div>`).join("");
+        return `
+          <div class="history-card">
+            <div class="section-title">
+              <div>
+                <h3>${escapeHtml(s.workoutName)}</h3>
+                <p class="muted">${escapeHtml(s.date)}</p>
+              </div>
+              <strong>${Math.round(volume)} kg</strong>
+            </div>
+            <div class="grid grid-2">${rows}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function render() {
+      renderStats();
+      renderWorkoutSelects();
+      renderExercises();
+      renderWorkoutButtons();
+      renderWorkoutEditor();
+      renderSession();
+      renderHistory();
+    }
+
+    function deleteExercise(id) {
+      if (!confirm("Eliminare questo esercizio?")) return;
+      data.exercises = data.exercises.filter(e => e.id !== id);
+      save();
+    }
+
+    function selectWorkout(id) {
+      selectedWorkoutId = id;
+      render();
+    }
+
+    function addExerciseToWorkout(exerciseId) {
+      const exercise = data.exercises.find(e => e.id === exerciseId);
+      const workout = data.workouts.find(w => w.id === selectedWorkoutId);
+      if (!exercise || !workout) return;
+      workout.items.push({
+        id: uid(),
+        exerciseName: exercise.name,
+        muscle: exercise.muscle,
+        sets: 3,
+        reps: "10-12",
+        rest: 90,
+        targetKg: ""
+      });
+      save();
+    }
+
+    function updateWorkoutItem(itemId, key, value) {
+      const workout = data.workouts.find(w => w.id === selectedWorkoutId);
+      if (!workout) return;
+      const item = workout.items.find(i => i.id === itemId);
+      if (!item) return;
+      item[key] = value;
+      save();
+    }
+
+    function removeWorkoutItem(itemId) {
+      const workout = data.workouts.find(w => w.id === selectedWorkoutId);
+      if (!workout) return;
+      workout.items = workout.items.filter(i => i.id !== itemId);
+      save();
+    }
+
+    function loadSession(workoutId) {
+      const workout = data.workouts.find(w => w.id === workoutId);
+      if (!workout || !workout.items.length) {
+        alert("La scheda è vuota.");
+        return;
+      }
+      activeSessionRows = workout.items.flatMap(item => {
+        const n = Math.max(1, Number(item.sets) || 1);
+        return Array.from({ length: n }, (_, i) => ({
+          id: uid(),
+          exerciseName: item.exerciseName,
+          muscle: item.muscle,
+          setNumber: i + 1,
+          kg: item.targetKg || "",
+          reps: "",
+          done: false
+        }));
+      });
+      render();
+      setTab("session");
+    }
+
+    function updateSessionRow(id, key, value) {
+      const row = activeSessionRows.find(r => r.id === id);
+      if (!row) return;
+      row[key] = value;
+      renderSession();
+    }
+
+    function toggleSessionRow(id) {
+      const row = activeSessionRows.find(r => r.id === id);
+      if (!row) return;
+      row.done = !row.done;
+      renderSession();
+    }
+
+    document.getElementById("addExerciseBtn").addEventListener("click", () => {
+      const name = document.getElementById("exerciseName").value.trim();
+      const muscle = document.getElementById("exerciseMuscle").value;
+      const notes = document.getElementById("exerciseNotes").value.trim();
+      if (!name) return alert("Inserisci il nome dell’esercizio.");
+      data.exercises.unshift({ id: uid(), name, muscle, notes });
+      document.getElementById("exerciseName").value = "";
+      document.getElementById("exerciseNotes").value = "";
+      save();
+    });
+
+    document.getElementById("exerciseSearch").addEventListener("input", renderExercises);
+
+    document.getElementById("addWorkoutBtn").addEventListener("click", () => {
+      const name = document.getElementById("workoutName").value.trim();
+      const goal = document.getElementById("workoutGoal").value.trim() || "Generale";
+      if (!name) return alert("Inserisci il nome della scheda.");
+      const w = { id: uid(), name, goal, items: [] };
+      data.workouts.unshift(w);
+      selectedWorkoutId = w.id;
+      document.getElementById("workoutName").value = "";
+      save();
+    });
+
+    document.getElementById("deleteWorkoutBtn").addEventListener("click", () => {
+      const w = data.workouts.find(x => x.id === selectedWorkoutId);
+      if (!w) return;
+      if (!confirm("Eliminare la scheda selezionata?")) return;
+      data.workouts = data.workouts.filter(x => x.id !== selectedWorkoutId);
+      selectedWorkoutId = data.workouts[0]?.id || "";
+      save();
+    });
+
+    document.getElementById("dashStartBtn").addEventListener("click", () => {
+      loadSession(document.getElementById("dashWorkoutSelect").value);
+    });
+
+    document.getElementById("loadSessionBtn").addEventListener("click", () => {
+      loadSession(document.getElementById("sessionWorkoutSelect").value);
+    });
+
+    document.getElementById("saveSessionBtn").addEventListener("click", () => {
+      if (!activeSessionRows.length) return alert("Nessun allenamento da salvare.");
+      const rows = activeSessionRows.filter(r => r.done || r.kg || r.reps);
+      if (!rows.length) return alert("Compila almeno una serie.");
+      const workout = data.workouts.find(w => w.id === document.getElementById("sessionWorkoutSelect").value);
+      data.sessions.unshift({
+        id: uid(),
+        date: today(),
+        workoutName: workout?.name || "Allenamento",
+        rows
+      });
+      activeSessionRows = [];
+      save();
+      setTab("history");
+    });
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      if (!confirm("Svuotare tutto lo storico?")) return;
+      data.sessions = [];
+      save();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "gym-tracker-backup-" + today() + ".json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("importFile").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported.exercises || !imported.workouts || !imported.sessions) {
+            alert("File non valido.");
+            return;
+          }
+          if (!confirm("Importare il backup? I dati attuali verranno sostituiti.")) return;
+          data = imported;
+          selectedWorkoutId = data.workouts[0]?.id || "";
+          activeSessionRows = [];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          render();
+          alert("Backup importato correttamente.");
+        } catch {
+          alert("Errore durante l’importazione.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Reset completo? Verranno cancellati dati e storico.")) return;
+      data = defaultData();
+      selectedWorkoutId = data.workouts[0]?.id || "";
+      activeSessionRows = [];
+      save();
+    });
+
+    renderMuscleSelects();
+    save();
+  </script>
+</body>
+</html>
